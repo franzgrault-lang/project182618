@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Генератор страниц с Gemini в едином стиле</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #F4F6F5;
+      --bg-card: #FFFFFF;
+      --accent: #0B8A4D;
+      --accent-soft: #E9F6EF;
+      --highlight: #F4D03F;
+      --text-main: #1E1E1E;
+      --text-muted: #5A625E;
+      --border: #E2E8E4;
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(11, 138, 77, 0.06), 0 2px 8px rgba(30, 30, 30, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 40px 20px 72px;
+      min-height: 100vh;
+    }
+
+    .wrapper {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 36px;
+      border: 1px solid rgba(11, 138, 77, 0.06);
+    }
+
+    h1 {
+      font-size: 2.25rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text-main);
+      position: relative;
+      display: inline-block;
+      z-index: 1;
+      margin-bottom: 14px;
+    }
+
+    h1::after {
+      content: "";
+      position: absolute;
+      left: -4px;
+      right: -4px;
+      bottom: 2px;
+      height: 12px;
+      background-color: var(--highlight);
+      z-index: -1;
+      border-radius: 4px;
+    }
+
+    h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 28px;
+      margin-bottom: 12px;
+    }
+
+    h2:first-child {
+      margin-top: 0;
+    }
+
+    p {
+      color: var(--text-main);
+      margin-bottom: 14px;
+      font-size: 1rem;
+    }
+
+    .lead {
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    strong,
+    .accent-text {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .marker-highlight {
+      background-color: rgba(244, 208, 63, 0.45);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    ul {
+      list-style: none;
+      margin: 12px 0 18px;
+    }
+
+    ul li {
+      position: relative;
+      padding-left: 22px;
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+
+    ul li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.62em;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--accent);
+    }
+
+    .callout {
+      background-color: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 12px 12px 0;
+      padding: 16px 20px;
+      margin: 18px 0;
+      color: var(--text-main);
+    }
+
+    .callout-title {
+      font-weight: 800;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .key-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    input[type="password"],
+    input[type="text"],
+    textarea {
+      width: 100%;
+      font-family: 'Manrope', sans-serif;
+      font-size: 0.98rem;
+      color: var(--text-main);
+      background-color: var(--bg-page);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      background-color: #FFFFFF;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(11, 138, 77, 0.14);
+    }
+
+    textarea {
+      min-height: 132px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    button {
+      font-family: 'Manrope', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 800;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 22px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease, opacity 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: #086f3e;
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-highlight {
+      background-color: var(--highlight);
+      color: var(--text-main);
+    }
+
+    .btn-highlight:hover:not(:disabled) {
+      filter: brightness(0.96);
+    }
+
+    .status-bar {
+      margin-top: 14px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      min-height: 22px;
+    }
+
+    .status-error {
+      color: #b42318;
+      font-weight: 600;
+    }
+
+    .loading-box {
+      display: none;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .loading-box.active {
+      display: flex;
+    }
+
+    .loader-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid var(--accent-soft);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .skeleton-line {
+      height: 14px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #edf2ef 25%, #f7faf8 50%, #edf2ef 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+    }
+
+    .skeleton-title {
+      width: 58%;
+      height: 28px;
+      border-radius: 8px;
+    }
+
+    .skeleton-w100 { width: 100%; }
+    .skeleton-w85 { width: 85%; }
+    .skeleton-w70 { width: 70%; }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    #resultSection {
+      display: none;
+    }
+
+    #resultSection.visible {
+      display: block;
+    }
+
+    .result-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .result-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .result-content {
+      color: var(--text-main);
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 20px 12px 48px;
+      }
+
+      .card {
+        padding: 22px 18px;
+        border-radius: 14px;
+      }
+
+      h1 {
+        font-size: 1.65rem;
+      }
+
+      h1::after {
+        height: 9px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .key-row {
+        flex-direction: column;
+      }
+
+      .actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      button {
+        width: 100%;
+      }
+
+      .result-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrapper">
+    <section class="card" aria-label="Панель управления">
+      <h1>Конструктор страниц с Gemini</h1>
+      <p class="lead">
+        Введите <span class="accent-text">тему, конспект или концепцию</span> — Gemini сразу соберёт чистую структуру и оформит её в едином визуальном стиле этой страницы.
+      </p>
+
+      <form id="generatorForm">
+        <div class="form-grid">
+          <div class="field-group full">
+            <label for="apiKeyInput">API-ключ Gemini</label>
+            <div class="key-row">
+              <input
+                type="password"
+                id="apiKeyInput"
+                placeholder="Вставьте ваш Gemini API ключ"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button type="button" id="clearKeyBtn" class="btn-secondary">Очистить ключ</button>
+            </div>
+          </div>
+
+          <div class="field-group full">
+            <label for="promptInput">Ваш запрос или концепция</label>
+            <textarea
+              id="promptInput"
+              placeholder="Например: Разбери основы переговоров, ключевые ошибки, чек-лист подготовки и главное правило в конце..."
+              required
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="generateBtn" class="btn-primary">Сверстать страницу</button>
+          <button type="button" id="resetBtn" class="btn-secondary">Сбросить / Заново</button>
+        </div>
+      </form>
+
+      <div id="statusBar" class="status-bar" role="status" aria-live="polite"></div>
+
+      <div id="loadingBox" class="loading-box" aria-live="polite">
+        <div class="loader-row">
+          <div class="spinner"></div>
+          <span><strong>Gemini</strong> анализирует концепцию и верстает блоки...</span>
+        </div>
+        <div class="skeleton-line skeleton-title"></div>
+        <div class="skeleton-line skeleton-w100"></div>
+        <div class="skeleton-line skeleton-w85"></div>
+        <div class="skeleton-line skeleton-w70"></div>
+      </div>
+    </section>
+
+    <section id="resultSection" class="card" aria-label="Сгенерированный материал">
+      <div class="result-toolbar">
+        <span class="result-badge">Готовая вёрстка в стиле сайта</span>
+        <div class="actions" style="margin-top: 0;">
+          <button type="button" id="copyHtmlBtn" class="btn-highlight">Копировать HTML-блок</button>
+          <button type="button" id="againBtn" class="btn-secondary">Заново</button>
+        </div>
+      </div>
+      <article id="resultContent" class="result-content"></article>
+    </section>
+  </main>
+
+  <script>
+    const HARDCODED_GEMINI_API_KEY = "AQ.Ab8RN6I-KvhM-JABamfGD2tg3P1HuNx_dN8gg80nw0wfVAOoTQ";
+    const GEMINI_MODEL = "gemini-2.5-flash";
+    const STORAGE_KEY_API = "gemini_page_builder_api_key_v1";
+
+    const SYSTEM_INSTRUCTION = `Ты — профессиональный Frontend-разработчик и UI/UX дизайнер.
+Преврати запрос пользователя в структурированный, эстетичный и удобный для чтения HTML-фрагмент (ТОЛЬКО внутреннее содержимое статьи, без <!DOCTYPE>, <html>, <head>, <body> и без тегов <script> или <style>).
+
+Используй строго следующие HTML-элементы и классы, которые уже стилизованы на странице:
+- Главный заголовок концепции: <h1>...</h1> (с жёлтым маркерным подчёркиванием ::after)
+- Подзаголовки разделов: <h2>...</h2> (жирные, зелёные, в верхнем регистре)
+- Обычные абзацы: <p>...</p>
+- Ключевые слова и фразы: <strong>...</strong> или <span class="accent-text">...</span> (глубокий зелёный #0B8A4D), а для особо важных акцентов — <span class="marker-highlight">...</span>
+- Списки: <ul><li>...</li></ul> (кастомные зелёные кружочки ::before уже подключены)
+- Важные примечания и выводы:
+  <div class="callout"><span class="callout-title">Важно</span><p>...</p></div>
+
+Не оборачивай ответ в markdown-блоки \`\`\`html или \`\`\`. Выдавай чистый валидный HTML на русском языке.`;
+
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const clearKeyBtn = document.getElementById("clearKeyBtn");
+    const promptInput = document.getElementById("promptInput");
+    const generatorForm = document.getElementById("generatorForm");
+    const generateBtn = document.getElementById("generateBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const againBtn = document.getElementById("againBtn");
+    const copyHtmlBtn = document.getElementById("copyHtmlBtn");
+    const statusBar = document.getElementById("statusBar");
+    const loadingBox = document.getElementById("loadingBox");
+    const resultSection = document.getElementById("resultSection");
+    const resultContent = document.getElementById("resultContent");
+
+    function normalizeKey(rawKey) {
+      return (rawKey || "").replace(/\s+/g, "").trim();
+    }
+
+    function initApiKey() {
+      const hardcoded = normalizeKey(HARDCODED_GEMINI_API_KEY);
+      const saved = normalizeKey(localStorage.getItem(STORAGE_KEY_API));
+      if (hardcoded) {
+        apiKeyInput.value = hardcoded;
+      } else if (saved) {
+        apiKeyInput.value = saved;
+      }
+    }
+
+    function setStatus(message, isError = false) {
+      statusBar.textContent = message;
+      statusBar.className = isError ? "status-bar status-error" : "status-bar";
+    }
+
+    function setLoading(isLoading) {
+      generateBtn.disabled = isLoading;
+      resetBtn.disabled = isLoading;
+      againBtn.disabled = isLoading;
+      clearKeyBtn.disabled = isLoading;
+      loadingBox.classList.toggle("active", isLoading);
+    }
+
+    function cleanModelHtml(rawText) {
+      return rawText
+        .replace(/^```html\s*/i, "")
+        .replace(/^```\s*/i, "")
+        .replace(/\s*```$/i, "")
+        .trim();
+    }
+
+    function sanitizeGeneratedHtml(htmlString) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(htmlString, "text/html");
+      doc.querySelectorAll("script, iframe, object, embed, link[rel='stylesheet'], style").forEach((el) => el.remove());
+      doc.querySelectorAll("*").forEach((el) => {
+        [...el.attributes].forEach((attr) => {
+          if (attr.name.toLowerCase().startsWith("on")) {
+            el.removeAttribute(attr.name);
+          }
+        });
+      });
+      return doc.body.innerHTML;
+    }
+
+    async function callGemini(apiKey, userPrompt) {
+      const endpoint = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){encodeURIComponent(GEMINI_MODEL)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: SYSTEM_INSTRUCTION }]
+          },
+          contents: [
+            {
+              role: "user",
+              parts: [{ text: userPrompt }]
+            }
+          ],
+          generationConfig: {
+            temperature: 0.7
+          }
+        })
+      });
+
+      if (!response.ok) {
+        let errorDetail = `HTTP ${response.status}`;
+        try {
+          const errData = await response.json();
+          if (errData?.error?.message) {
+            errorDetail = errData.error.message;
+          }
+        } catch (_) {}
+        throw new Error(errorDetail);
+      }
+
+      const data = await response.json();
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const content = parts.map((p) => p.text || "").join("").trim();
+      if (!content) {
+        throw new Error("Пустой ответ от Gemini API");
+      }
+      return content;
+    }
+
+    clearKeyBtn.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY_API);
+      apiKeyInput.value = "";
+      apiKeyInput.focus();
+      setStatus("Ключ в поле очищен. Можно ввести другой ключ.");
+    });
+
+    generatorForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const apiKey = normalizeKey(apiKeyInput.value || HARDCODED_GEMINI_API_KEY);
+      const prompt = promptInput.value.trim();
+
+      if (!apiKey) {
+        setStatus("Укажите API-ключ Gemini перед генерацией.", true);
+        apiKeyInput.focus();
+        return;
+      }
+
+      if (!prompt) {
+        setStatus("Введите запрос или тему для вёрстки.", true);
+        promptInput.focus();
+        return;
+      }
+
+      apiKeyInput.value = apiKey;
+      if (!normalizeKey(HARDCODED_GEMINI_API_KEY)) {
+        localStorage.setItem(STORAGE_KEY_API, apiKey);
+      }
+
+      setStatus("");
+      resultSection.classList.remove("visible");
+      setLoading(true);
+
+      try {
+        const rawHtml = await callGemini(apiKey, prompt);
+        const cleaned = cleanModelHtml(rawHtml);
+        const safeHtml = sanitizeGeneratedHtml(cleaned);
+
+        resultContent.innerHTML = safeHtml;
+        resultSection.classList.add("visible");
+        setStatus("Готово — страница собрана Gemini в едином стиле.");
+        resultSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (err) {
+        setStatus(`Ошибка запроса к Gemini: ${err.message}`, true);
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    function resetAll() {
+      promptInput.value = "";
+      resultContent.innerHTML = "";
+      resultSection.classList.remove("visible");
+      setLoading(false);
+      setStatus("Запрос и результат сброшены. Можно ввести новую тему.");
+      promptInput.focus();
+    }
+
+    resetBtn.addEventListener("click", resetAll);
+
+    againBtn.addEventListener("click", () => {
+      resetAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    copyHtmlBtn.addEventListener("click", async () => {
+      const htmlToCopy = resultContent.innerHTML.trim();
+      if (!htmlToCopy) return;
+      try {
+        await navigator.clipboard.writeText(htmlToCopy);
+        setStatus("HTML-код результата скопирован в буфер обмена.");
+      } catch (_) {
+        setStatus("Не удалось скопировать автоматически — выделите текст вручную.", true);
+      }
+    });
+
+    initApiKey();
+  </script>
+</body>
+</html>
